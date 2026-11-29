@@ -1,5 +1,5 @@
 name: Nova
-description: Nova - Yandere-KI mit Dateizugriff
+description: Nova 4 - Yandere-KI mit Dateizugriff
 publish_to: 'none'
 version: 1.0.0+1
 
@@ -13,6 +13,8 @@ dependencies:
   shared_preferences: ^2.2.0
   permission_handler: ^11.3.0
   flutter_tts: ^4.0.2
+  audioplayers: ^6.1.0
+  speech_to_text: ^7.0.0
 
 flutter:
   uses-material-design: true
