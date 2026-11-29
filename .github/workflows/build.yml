@@ -23,8 +23,8 @@ jobs:
         run: |
           flutter create tmp_app --platforms=android --project-name nova4 --org com.nova
           cp -r tmp_app/android ./android
-          sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/>\n    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE"/>\n    <application|' android/app/src/main/AndroidManifest.xml
-          sed -i 's|<queries>|<queries>\n        <intent><action android:name="android.intent.action.TTS_SERVICE"/></intent>|' android/app/src/main/AndroidManifest.xml
+          sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/>\n    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE"/>\n    <uses-permission android:name="android.permission.RECORD_AUDIO"/>\n    <application|' android/app/src/main/AndroidManifest.xml
+          sed -i 's|<queries>|<queries>\n        <intent><action android:name="android.intent.action.TTS_SERVICE"/></intent>\n        <intent><action android:name="android.speech.RecognitionService"/></intent>|' android/app/src/main/AndroidManifest.xml
 
       - run: flutter pub get
 
