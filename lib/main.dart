@@ -112,9 +112,10 @@ class _ChatPageState extends State<ChatPage> {
   Future<void> _speak(String text) async {
     try {
       await tts.stop();
-      await tts.setPitch((1.1 + jealousy / 200).clamp(0.5, 2.0).toDouble());
+      final base = prefs.getDouble('pitch') ?? 0.7;
+      await tts.setPitch((base - jealousy / 500).clamp(0.4, 2.0).toDouble());
       await tts.setSpeechRate(
-          (0.5 + jealousy / 400).clamp(0.3, 1.0).toDouble());
+          (0.45 - jealousy / 1000).clamp(0.3, 1.0).toDouble());
       await tts.speak(text);
     } catch (_) {}
   }
@@ -221,11 +222,13 @@ Aktueller Zustand: Zuneigung $affection/100, Eifersucht $jealousy/100. Je hoeher
     final k = TextEditingController(text: prefs.getString('key') ?? '');
     final m = TextEditingController(
         text: prefs.getString('model3') ?? 'gemini-3.8-flash');
+    double p = prefs.getDouble('pitch') ?? 0.7;
     await showDialog(
       context: context,
       builder: (c) => AlertDialog(
         title: const Text('Einstellungen'),
-        content: Column(
+        content: StatefulBuilder(
+          builder: (c2, set) => Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             TextField(
@@ -237,13 +240,22 @@ Aktueller Zustand: Zuneigung $affection/100, Eifersucht $jealousy/100. Je hoeher
               controller: m,
               decoration: const InputDecoration(labelText: 'Modell'),
             ),
+            const SizedBox(height: 12),
+            Text('Stimmlage: ${p.toStringAsFixed(2)} (tiefer = links)'),
+            Slider(
+              value: p,
+              min: 0.4,
+              max: 1.5,
+              onChanged: (v) => set(() => p = v),
+            ),
           ],
-        ),
+        )),
         actions: [
           TextButton(
             onPressed: () {
               prefs.setString('key', k.text.trim());
               prefs.setString('model3', m.text.trim());
+              prefs.setDouble('pitch', p);
               Navigator.pop(c);
             },
             child: const Text('Speichern'),
