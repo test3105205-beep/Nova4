@@ -116,7 +116,7 @@ Aktueller Zustand: Zuneigung $affection/100, Eifersucht $jealousy/100. Je hoeher
 
   Future<String> _ask() async {
     final key = prefs.getString('key') ?? '';
-    final model = prefs.getString('model') ?? 'gemini-2.5-flash';
+    final model = prefs.getString('model3') ?? 'gemini-3.8-flash';
     if (key.isEmpty) {
       return 'Trag oben rechts erst deinen Gemini-API-Key ein, Liebling.';
     }
@@ -202,7 +202,7 @@ Aktueller Zustand: Zuneigung $affection/100, Eifersucht $jealousy/100. Je hoeher
   Future<void> _settings() async {
     final k = TextEditingController(text: prefs.getString('key') ?? '');
     final m = TextEditingController(
-        text: prefs.getString('model') ?? 'gemini-2.5-flash');
+        text: prefs.getString('model3') ?? 'gemini-3.8-flash');
     await showDialog(
       context: context,
       builder: (c) => AlertDialog(
@@ -225,7 +225,7 @@ Aktueller Zustand: Zuneigung $affection/100, Eifersucht $jealousy/100. Je hoeher
           TextButton(
             onPressed: () {
               prefs.setString('key', k.text.trim());
-              prefs.setString('model', m.text.trim());
+              prefs.setString('model3', m.text.trim());
               Navigator.pop(c);
             },
             child: const Text('Speichern'),
