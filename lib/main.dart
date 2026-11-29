@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_tts/flutter_tts.dart';
 import 'package:http/http.dart' as http;
 import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -83,6 +84,8 @@ class _ChatPageState extends State<ChatPage> {
   int affection = 50;
   int jealousy = 0;
   bool busy = false;
+  bool voiceOn = true;
+  final tts = FlutterTts();
 
   @override
   void initState() {
@@ -94,12 +97,26 @@ class _ChatPageState extends State<ChatPage> {
     prefs = await SharedPreferences.getInstance();
     affection = prefs.getInt('affection') ?? 50;
     jealousy = prefs.getInt('jealousy') ?? 0;
+    voiceOn = prefs.getBool('voice') ?? true;
+    try {
+      await tts.setLanguage('de-DE');
+    } catch (_) {}
     final raw = prefs.getString('history');
     if (raw != null) {
       msgs.addAll((jsonDecode(raw) as List)
           .map((e) => Msg.fromJson(e as Map<String, dynamic>)));
     }
     setState(() {});
+  }
+
+  Future<void> _speak(String text) async {
+    try {
+      await tts.stop();
+      await tts.setPitch((1.1 + jealousy / 200).clamp(0.5, 2.0).toDouble());
+      await tts.setSpeechRate(
+          (0.5 + jealousy / 400).clamp(0.3, 1.0).toDouble());
+      await tts.speak(text);
+    } catch (_) {}
   }
 
   void _save() {
@@ -187,6 +204,7 @@ Aktueller Zustand: Zuneigung $affection/100, Eifersucht $jealousy/100. Je hoeher
       msgs.add(Msg('model', reply));
       busy = false;
     });
+    if (voiceOn && !reply.contains('Fehler')) _speak(reply);
     _save();
     _down();
   }
@@ -241,6 +259,14 @@ Aktueller Zustand: Zuneigung $affection/100, Eifersucht $jealousy/100. Je hoeher
       appBar: AppBar(
         title: Text('Nova   ♥ $affection   ⚡ $jealousy'),
         actions: [
+          IconButton(
+            icon: Icon(voiceOn ? Icons.volume_up : Icons.volume_off),
+            onPressed: () {
+              setState(() => voiceOn = !voiceOn);
+              prefs.setBool('voice', voiceOn);
+              if (!voiceOn) tts.stop();
+            },
+          ),
           IconButton(icon: const Icon(Icons.settings), onPressed: _settings),
         ],
       ),
@@ -266,7 +292,10 @@ Aktueller Zustand: Zuneigung $affection/100, Eifersucht $jealousy/100. Je hoeher
                       color: me ? Colors.pink.shade900 : Colors.grey.shade800,
                       borderRadius: BorderRadius.circular(14),
                     ),
-                    child: Text(m.text),
+                    child: GestureDetector(
+                      onTap: me ? null : () => _speak(m.text),
+                      child: Text(m.text),
+                    ),
                   ),
                 );
               },
