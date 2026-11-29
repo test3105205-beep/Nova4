@@ -7,6 +7,7 @@ import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:http/http.dart' as http;
+import 'package:installed_apps/installed_apps.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:speech_to_text/speech_to_text.dart';
@@ -29,6 +30,7 @@ class NovaCore extends ChangeNotifier {
   final msgs = <Msg>[];
   final memories = <String>[];
   final tasks = <Map<String, dynamic>>[];
+  final blocked = <String>{}; // Apps, bei denen Nova nicht zuschauen darf
   int affection = 50;
   int jealousy = 0;
   bool busy = false;
@@ -60,6 +62,7 @@ class NovaCore extends ChangeNotifier {
     jealousy = prefs.getInt('jealousy') ?? 0;
     voiceOn = prefs.getBool('voice') ?? true;
     memories.addAll(prefs.getStringList('memories') ?? []);
+    blocked.addAll(prefs.getStringList('blocked') ?? []);
     final t = prefs.getString('tasks');
     if (t != null) {
       tasks.addAll((jsonDecode(t) as List)
@@ -120,6 +123,16 @@ class NovaCore extends ChangeNotifier {
   void removeTask(int i) {
     tasks.removeAt(i);
     save();
+    notifyListeners();
+  }
+
+  void setBlocked(String pkg, bool on) {
+    if (on) {
+      blocked.add(pkg);
+    } else {
+      blocked.remove(pkg);
+    }
+    prefs.setStringList('blocked', blocked.toList());
     notifyListeners();
   }
 
@@ -634,16 +647,4 @@ class _NovaOrbState extends State<NovaOrb> with SingleTickerProviderStateMixin {
   }
 }
 
-class OrbPainter extends CustomPainter {
-  final double t; // 0..1, ein Durchlauf = 4 Sekunden
-  final NovaState st;
-  final double jealousy; // 0..1
-  OrbPainter(this.t, this.st, this.jealousy);
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final c = size.center(Offset.zero);
-    final r = size.width * 0.35;
-    final active = st != NovaState.idle;
-    final pulse =
-        active ? 1 + 0.04 * sin(t * 8 * pi) : 
+class OrbPainter extends CustomPain
